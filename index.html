@@ -110,6 +110,15 @@ img{max-width:100%}
 .model-btn .stk{justify-self:start;margin-top:3px;color:inherit}
 .model-btn .stk.in{color:#08210f}.model-btn .stk.ord{color:var(--accent)}.model-btn .stk.out{color:var(--bad)}
 .stkNote{display:block;margin-top:6px;font-size:13px;color:var(--ink)}
+.promoBar{display:grid;gap:12px;margin:0 0 14px}.promoBar[hidden]{display:none}
+.promoItem{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:start;border:1.5px solid #de2910;border-radius:12px;padding:14px 18px;background:linear-gradient(135deg,rgba(222,41,16,.22),rgba(255,207,61,.10)),var(--surface);box-shadow:0 0 0 4px rgba(222,41,16,.10)}
+.promoItem .ic{font-size:28px;line-height:1}.promoItem b{display:block;font-family:var(--f-display);font-size:clamp(1rem,2.6vw,1.15rem);line-height:1.25}
+.promoItem p{margin:4px 0 0;color:var(--muted);font-size:14px}.promoItem .pend{color:var(--accent);font-weight:600}
+.pchip{display:inline-block;justify-self:start;margin-top:3px;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.03em;border-radius:999px;padding:2px 8px;background:#de2910;color:#fff}
+.model-btn s{opacity:.6;margin-right:4px;font-size:.9em}
+.pold{font-size:15px;color:var(--muted);text-decoration:line-through;font-variant-numeric:tabular-nums;margin-bottom:2px}
+.ptag{text-transform:none;letter-spacing:0;font-weight:700;color:#fff;background:#de2910;border-radius:999px;padding:2px 9px;margin-left:6px;font-size:12px}
+.summary s{color:var(--muted);margin-right:6px}
 .btn[disabled]{opacity:.5;cursor:not-allowed}
 </style>
 </head>
@@ -216,22 +225,23 @@ legend { padding: 0; margin-bottom: 8px; font-size: 12px; text-transform: upperc
 .stick { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: radial-gradient(ellipse at 50% 38%, #4d1812 0%, #1d100e 55%, var(--bg) 100%); }
 .stick canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; }
 .stick::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(18,12,11,.6), transparent 30%, transparent 60%, rgba(18,12,11,.9)); }
-.heroImg { display: none; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%); max-width: 80%; max-height: 50%; border-radius: 8px; }
+.heroImg { display: none; position: absolute; left: 50%; top: var(--hc, 50%); transform: translate(-50%, var(--hty, -52%)); max-width: 80%; max-height: var(--ha, 50%); border-radius: 8px; }
 .stick.nogl canvas { display: none; }
 .stick.nogl .heroImg { display: block; }
 .heroText { position: absolute; z-index: 2; left: max(16px, 4vw); top: calc(env(safe-area-inset-top, 0px) + 6vh); max-width: min(560px, 88vw); opacity: calc(1 - var(--p, 0) * 3); transform: translateY(calc(var(--p, 0) * -30px)); }
 .eyebrow { margin: 0 0 10px; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
 .heroText h1 { font-family: var(--f-display); font-weight: 700; font-size: clamp(2rem, 6.5vw, 4.4rem); line-height: 1.02; margin: 0 0 14px; text-wrap: balance; letter-spacing: -0.01em; }
+.stick.tight .heroText .sub { display: none; }
 .heroText .sub { color: #d8c9c0; margin: 0 0 18px; max-width: 40ch; }
 .cta { background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 600; border: 0; border-radius: 6px; padding: 12px 18px; cursor: pointer; }
-.caption { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(166px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 2px; text-shadow: 0 2px 14px rgba(0,0,0,.85); justify-items: center; text-align: center; padding-inline: 16px; }
+.caption { position: absolute; z-index: 2; left: 0; right: 0; bottom: calc(var(--mh, 156px) + 10px + env(safe-area-inset-bottom, 0px)); display: grid; gap: 2px; text-shadow: 0 2px 14px rgba(0,0,0,.85); justify-items: center; text-align: center; padding-inline: 16px; }
 .caption span { font-family: var(--f-display); font-size: clamp(1rem, 2.6vw, 1.4rem); }
 .caption b { color: var(--accent); font-variant-numeric: tabular-nums; font-weight: 600; }
 .models { position: absolute; z-index: 3; left: 0; right: 0; bottom: env(safe-area-inset-bottom, 0px); display: flex; flex-direction: column; gap: 8px; padding: 6px 0 12px; }
 .mrow { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px; scroll-snap-type: x proximity; }
 .tabs { display: flex; align-items: center; gap: 8px; padding-right: 16px; }
 .brands { display: flex; flex: 1; min-width: 0; gap: 6px; overflow-x: auto; padding: 0 0 0 16px; scrollbar-width: none; }
-.sortSel { flex: none; max-width: 130px; font: inherit; font-size: 13px; font-weight: 600; color: #e9dcd3; background: rgba(27,19,18,.8); border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 7px 12px; min-height: 34px; cursor: pointer; }
+.sortSel { flex: none; max-width: 168px; font: inherit; font-size: 13px; font-weight: 600; color: #e9dcd3; background: rgba(27,19,18,.8); border: 1px solid rgba(255,255,255,.16); border-radius: 999px; padding: 7px 12px; min-height: 34px; cursor: pointer; }
 .sortSel option { background: #1d100e; color: #fff; }
 .model-btn small { display: block; }
 .brands::-webkit-scrollbar { display: none; }
@@ -294,7 +304,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 12px; text-transform: upperc
 @media (max-width: 900px) {
   .hs { position: static; transform: none; width: auto; display: block; opacity: 1; }
   .hsT { display: none; }
-  .hsRow { position: absolute; z-index: 3; width: auto; left: 12px; right: 12px; bottom: calc(232px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; opacity: calc(1 - var(--p, 0) * 3); }
+  .hsRow { position: absolute; z-index: 3; width: auto; left: 12px; right: 12px; bottom: calc(var(--mh, 156px) + 76px + env(safe-area-inset-bottom, 0px)); display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; opacity: calc(1 - var(--p, 0) * 3); }
   .hsRow button { font-size: 13px; padding-right: 14px; width: auto; }
   .hcard { position: absolute; z-index: 3; left: 16px; right: 16px; top: calc(env(safe-area-inset-top, 0px) + 16px); width: auto; max-width: 440px; margin-inline: auto; }
   .stick.hsOn .heroText { opacity: 0 !important; pointer-events: none; }
@@ -328,6 +338,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 12px; text-transform: upperc
 </section>
 
 <div class="wrap">
+  <aside class="promoBar" id="promoBar" aria-label="Акции" hidden></aside>
   <aside class="stockBanner" id="stock" aria-label="Наличие в Петропавловске">
     <span class="ic" aria-hidden="true">📍</span>
     <div>
@@ -700,15 +711,77 @@ legend { padding: 0; margin-bottom: 8px; font-size: 12px; text-transform: upperc
   function memText(x) { var a = x.split("/"); return a[0] + " ГБ + " + (a[1] === "1024" ? "1 ТБ" : a[1] + " ГБ"); }
   function mkey(m, v) { return m.id + "|" + v.mem + "|" + v.grade; }
   var PUB = {"x7ultra|any|12/256|9": 240000, "x7ultra|any|16/256|9": 246000, "x7ultra|any|16/512|9": 269000, "x14u|any|16/512|9.9": 276000, "x14u|any|16/1024|9.9": 328000, "x14u|any|12/256|9": 237000, "x14u|any|12/256|9.5": 239000, "x14u|any|12/256|9.9": 250000, "x14|any|12/256|9": 164000, "x14|any|16/512|9": 186000, "x13u|any|12/256|9": 169000, "x13u|any|12/512|9": 181000, "x13pro|any|8/256|9": 141000, "x13pro|any|12/512|9.5": 156000, "x13pro|any|12/512|9.9": 171000, "x13|any|8/256|9": 127000, "x13|any|12/256|9": 130000, "x13|any|12/512|9": 141000, "x12su|any|8/256|9": 158000, "x12su|any|12/256|9": 140000, "x12su|any|12/512|9": 149000, "x11u|any|8/256|9": 121000, "x11u|any|12/256|9": 124000, "x11u|any|12/512|9": 156000, "x10u|any|8/256|8": 80000, "x10u|any|12/256|8": 86000, "x10u|any|16/512|8": 132000, "x10u|any|8/256|9": 84000, "x10u|any|12/256|9": 88000, "x10u|any|16/512|9": 135000, "civi4pro|any|12/256|9": 116000, "civi4pro|any|12/512|9": 123000, "civi4pro|any|16/512|9": 135000, "magic7|any|16/512|9": 240000, "magic7|any|16/1024|9": 274000, "pura70u|any|12/512|9.5": 278000, "mate50|any|8/128|8": 92000, "mate50|any|8/256|8": 98000, "mate50|any|8/512|8": 114000, "p40pro|any|8/128|9": 49000, "p40pro|any|8/256|9": 58000, "x7|b80|12/256|8": 168000, "x7|b80|16/256|8": 173000, "x7|b80|16/512|8": 185000, "x7|b90|12/256|8": 173000, "x7|b90|16/256|8": 178000, "x7|b90|16/512|8": 188000, "x7|b80|12/256|9": 173000, "x7|b80|16/256|9": 178000, "x7|b80|16/512|9": 190000, "x7|b90|12/256|9": 178000, "x7|b90|16/256|9": 183000, "x7|b90|16/512|9": 193000, "x6pro|b8090|12/256|9": 176000, "x6pro|b8090|12/256|8": 175000, "x6pro|b8090|16/512|9": 186000, "x6pro|b8090|16/512|8": 184000, "x6pro|b70|12/256|9": 171000, "x6pro|b70|12/256|8": 170000, "x6pro|b70|16/512|9": 180000, "x6pro|b70|16/512|8": 178000, "x6|any|12/256|9": 131000, "x6|any|12/512|9": 144000, "x80pro|ext|12/256|8": 87000};
-  var CATALOG = { prices: {}, discounts: {}, custom: [] };
-  function pkey(m, v) { return m.id + "|" + v.color + "|" + v.mem + "|" + v.grade; }
-  function baseCalc(m, v) { return Number(CATALOG.prices[pkey(m, v)] || PUB[pkey(m, v)] || 0); }
-  function discountFor(m, v) {
-    var d = CATALOG.discounts[pkey(m, v)], n = d && Number(d.value);
-    if (!n || n <= 0) return 0;
-    return d.type === "fixed" ? Math.round(n) : Math.round(baseCalc(m, v) * Math.min(90, n) / 100);
+  function calcOld(m, v) { return PUB[m.id + "|" + v.color + "|" + v.mem + "|" + v.grade]; }
+
+  /* ---------- Акции и скидки (задаются в админке, приходят из /api/promo) ---------- */
+  var PROMOS = [];
+  var PMODES = ["pct_off", "fix_off", "pct_up", "fix_up"];
+  function pesc(t) { return String(t == null ? "" : t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function activePromos() {
+    var n = Date.now();
+    return PROMOS.filter(function (p) { return (!p.startsAt || n >= p.startsAt) && (!p.endsAt || n < p.endsAt); });
   }
-  function calc(m, v) { return Math.max(0, baseCalc(m, v) - discountFor(m, v)); }
+  function promoApply(p, base) {
+    var r = base;
+    if (p.mode === "pct_off") r = Math.round(base * (1 - p.value / 100) / 1000) * 1000;
+    else if (p.mode === "fix_off") r = base - p.value;
+    else if (p.mode === "pct_up") r = Math.round(base * (1 + p.value / 100) / 1000) * 1000;
+    else if (p.mode === "fix_up") r = base + p.value;
+    if (p.mode === "pct_off" || p.mode === "fix_off") r = Math.min(base, Math.max(1000, r));
+    return r;
+  }
+  // Цена с учётом акций. Акция на конкретную модель важнее акции на весь магазин. Из равных берётся самая выгодная.
+  function pinfo(m, v) {
+    var base = calcOld(m, v), act = activePromos().filter(function (p) { return p.scope === "all" || p.models.indexOf(m.id) >= 0; });
+    var spec = act.filter(function (p) { return p.scope === "models"; });
+    if (spec.length) act = spec;
+    var best = { price: base, old: base, p: null };
+    act.forEach(function (p) { var r = promoApply(p, base); if (r !== base && (best.p === null || r < best.price)) best = { price: r, old: base, p: p }; });
+    return best;
+  }
+  function calc(m, v) { return pinfo(m, v).price; }
+  function minInfo(m) {
+    var b = null;
+    m.v.forEach(function (v) { var i = pinfo(m, v); if (!b || i.price < b.price) b = i; });
+    return b;
+  }
+  function discOf(i) {
+    if (!i.p || i.price >= i.old) return "";
+    return i.p.mode === "fix_off" ? "−" + fmt(i.old - i.price) : "−" + Math.max(1, Math.round((1 - i.price / i.old) * 100)) + "%";
+  }
+  function minHtml(m) { var i = minInfo(m); return (i.price < i.old ? "<s>" + fmt(i.old) + "</s>" : "") + fmt(i.price); }
+  function promoChip(m) { var t = discOf(minInfo(m)); return t ? '<em class="pchip">' + t + "</em>" : ""; }
+  function promoLabel(p) {
+    var what = p.mode === "pct_off" ? "Скидка " + p.value + "%" : "Скидка " + fmt(p.value);
+    if (p.scope !== "models") return what + " на весь магазин";
+    var n = p.models.map(function (id) { var x = MODELS.filter(function (m) { return m.id === id; })[0]; return x ? x.brand + " " + x.name : null; }).filter(Boolean);
+    return what + " на: " + (n.length <= 3 ? n.join(", ") : n.slice(0, 3).join(", ") + " и ещё " + (n.length - 3));
+  }
+  function renderPromoBar() {
+    var el = document.getElementById("promoBar"); if (!el) return;
+    var act = activePromos().filter(function (p) { return p.banner && (p.mode === "pct_off" || p.mode === "fix_off"); });
+    if (!act.length) { el.hidden = true; el.innerHTML = ""; return; }
+    el.innerHTML = act.map(function (p) {
+      var end = p.endsAt ? new Date(p.endsAt).toLocaleString("ru-RU", { timeZone: "Asia/Almaty", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }) : "";
+      return '<div class="promoItem"><span class="ic" aria-hidden="true">🎉</span><div><b>' + pesc(p.title) + ": " + pesc(promoLabel(p)) + "</b>" + (p.text ? "<p>" + pesc(p.text) + "</p>" : "") + (end ? '<p class="pend">Действует до ' + pesc(end) + "</p>" : "") + "</div></div>";
+    }).join("");
+    el.hidden = false;
+  }
+  // Включает и выключает акции вовремя, даже если страница открыта долго.
+  var promoTimer = 0;
+  function promoTick() {
+    clearTimeout(promoTimer);
+    var n = Date.now(), next = Infinity;
+    PROMOS.forEach(function (p) { [p.startsAt, p.endsAt].forEach(function (t) { if (t && t > n && t < next) next = t; }); });
+    if (next === Infinity) return;
+    promoTimer = setTimeout(function () { all(); promoTick(); }, Math.min(next - n + 500, 2000000000));
+  }
+  function cleanPromos(d) {
+    if (!Array.isArray(d)) return [];
+    return d.filter(function (p) {
+      return p && typeof p.id === "string" && typeof p.title === "string" && PMODES.indexOf(p.mode) >= 0 && Number(p.value) > 0 && (p.scope === "all" || (p.scope === "models" && Array.isArray(p.models)));
+    }).map(function (p) { return { id: p.id, title: p.title, text: p.text || "", scope: p.scope, models: p.scope === "models" ? p.models.map(String) : [], mode: p.mode, value: Number(p.value), banner: p.banner !== false, startsAt: Number(p.startsAt) || null, endsAt: Number(p.endsAt) || null }; });
+  }
   function cur() { return MODELS.filter(function (m) { return m.id === st.model; })[0]; }
   function find(m, c, mem, g) {
     return m.v.filter(function (v) { return v.color === c && v.mem === mem && v.grade === g; })[0];
@@ -822,7 +895,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 12px; text-transform: upperc
   }
   function renderModels() {
     var mel = document.getElementById("models"), prev = mel.querySelector(".mrow"), msl = prev ? prev.scrollLeft : 0;
-    var present = MODELS.map(function (m) { return m.brand; }).filter(function (b, i, a) { return a.indexOf(b) === i; });
+    var present = BRANDS.filter(function (b) { return MODELS.some(function (m) { return m.brand === b; }); });
     var view = st.view === "all" ? "all" : (st.showcase ? "Oppo" : cur().brand);
     var tabs = '<div class="tabs"><div class="brands" role="tablist" aria-label="Бренд"><button class="brand-btn" role="tab" data-brand="all" aria-selected="' + (view === "all") + '">Все смартфоны</button>' + present.map(function (b) {
       return '<button class="brand-btn" role="tab" data-brand="' + b + '" aria-selected="' + (b === view) + '">' + b + "</button>";
@@ -832,7 +905,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 12px; text-transform: upperc
     var list = sortedModels(view === "all" ? MODELS : MODELS.filter(function (m) { return m.brand === view; }));
     var row = '<div class="mrow">' + list.map(function (m) {
       return '<button class="model-btn" data-model="' + m.id + '" aria-pressed="' + (!st.showcase && m.id === st.model) + '">' +
-        '<i class="th" style="background-image:url(' + THUMBS[m.id] + ')"></i><div>' + (view === "all" ? "<small>" + m.brand + "</small>" : "") + "<b>" + m.name + "</b><span>от " + fmt(minPrice(m)) + "</span>" + stockChip(m.id) + "</div></button>";
+        '<i class="th" style="background-image:url(' + THUMBS[m.id] + ')"></i><div>' + (view === "all" ? "<small>" + m.brand + "</small>" : "") + "<b>" + m.name + "</b><span>от " + minHtml(m) + "</span>" + promoChip(m) + stockChip(m.id) + "</div></button>";
     }).join("") + "</div>";
     mel.innerHTML = tabs + row;
     var br = mel.querySelector(".brands"), ab = br.querySelector('[aria-selected="true"]');
@@ -870,12 +943,12 @@ legend { padding: 0; margin-bottom: 8px; font-size: 12px; text-transform: upperc
   function orderText(m, v, total) {
     var cn = m.colors.filter(function (c) { return c.id === st.color; })[0].name;
     var g = GRADES.filter(function (x) { return x.id === st.grade; })[0];
-    return "Заказ №" + st.orderNo + ". Хочу оформить заказ: " + m.brand + " " + m.name + ", " + cn + (!m.colorChosen && st.color !== "any" ? ", цвет случайный" : "") + ", " + memText(v.mem) + ", состояние " + g.t + ", верификация: " + (st.verify ? "да" : "нет") + (STOCK[m.id] && STOCK[m.id].s === "in" ? ", в наличии в Петропавловске" : "") + ". Итого к оплате: " + fmt(total) + ". Оплачу через Kaspi, чек пришлю сюда.";
+    return "Заказ №" + st.orderNo + ". Хочу оформить заказ: " + m.brand + " " + m.name + ", " + cn + (!m.colorChosen && st.color !== "any" ? ", цвет случайный" : "") + ", " + memText(v.mem) + ", состояние " + g.t + ", верификация: " + (st.verify ? "да" : "нет") + (STOCK[m.id] && STOCK[m.id].s === "in" ? ", в наличии в Петропавловске" : "") + ". Итого к оплате: " + fmt(total) + (pinfo(m, v).p && pinfo(m, v).price < pinfo(m, v).old ? " (акция «" + pinfo(m, v).p.title + "»)" : "") + ". Оплачу через Kaspi, чек пришлю сюда.";
   }
 
   function renderPrice() {
     var m = cur(), v = find(m, st.color, st.mem, st.grade);
-    var base = calc(m, v), original = baseCalc(m, v), discount = discountFor(m, v), total = base + (st.verify ? S.verify : 0);
+    var pi = pinfo(m, v), base = pi.price, total = base + (st.verify ? S.verify : 0), pOn = !!pi.p && pi.price < pi.old;
     var mk = Number(S.market[mkey(m, v)]);
     var g = GRADES.filter(function (x) { return x.id === st.grade; })[0];
     var cn = m.colors.filter(function (c) { return c.id === st.color; })[0].name;
@@ -883,9 +956,9 @@ legend { padding: 0; margin-bottom: 8px; font-size: 12px; text-transform: upperc
     var tgName = (S.tg || "").replace(/^@/, "").replace(/[^A-Za-z0-9_]/g, "");
     var href = "https://t.me/" + tgName + "?text=" + encodeURIComponent(text);
     document.getElementById("price").innerHTML =
-      '<div><div class="label">' + (discount ? "Цена со скидкой" : "Цена") + '</div><div class="big">' + fmt(total) + "</div>" + (discount ? '<div class="save">Было ' + fmt(original + (st.verify ? S.verify : 0)) + ' · скидка ' + fmt(discount) + '</div>' : "") + "</div>" +
+      '<div><div class="label">Цена' + (pOn ? ' <span class="ptag">Акция «' + pesc(pi.p.title) + "»</span>" : "") + "</div>" + (pOn ? '<div class="pold">' + fmt(pi.old + (st.verify ? S.verify : 0)) + "</div>" : "") + '<div class="big">' + fmt(total) + "</div></div>" +
       '<dl class="summary"><div><dt>Модель</dt><dd>' + m.name + "</dd></div><div><dt>" + (m.optLabel || "Цвет") + "</dt><dd>" + cn + "</dd></div><div><dt>Память</dt><dd>" + memText(v.mem) + "</dd></div><div><dt>Состояние</dt><dd>" + g.t + "</dd></div>" +
-      "<div><dt>Телефон</dt><dd>" + fmt(base) + "</dd></div></dl>" +
+      "<div><dt>Телефон</dt><dd>" + (pOn ? "<s>" + fmt(pi.old) + "</s>" : "") + fmt(base) + "</dd></div></dl>" +
       '<label class="verify"><input type="checkbox" id="verify"' + (st.verify ? " checked" : "") + '><span><b>Верификация +' + fmt(S.verify) + "</b><small>Дополнительная услуга. По умолчанию выключена.</small></span></label>" +
       (mk > 0 && mk > total ? '<p class="save">Дешевле рынка Казахстана на ' + fmt(mk - total) + "</p>" : "") +
       '<div class="btns"><button class="btn primary" id="checkout" type="button"' + (STOCK[m.id] && STOCK[m.id].s === "out" ? " disabled" : "") + '>' + (STOCK[m.id] && STOCK[m.id].s === "out" ? "Нет в наличии" : "Оформить заказ") + '</button></div>' +
@@ -895,7 +968,7 @@ legend { padding: 0; margin-bottom: 8px; font-size: 12px; text-transform: upperc
       var box = document.getElementById("co");
       document.getElementById("coNo").textContent = "№" + st.orderNo;
       document.getElementById("coSum").textContent = fmt(total);
-      document.getElementById("coItem").textContent = m.brand + " " + m.name + ", " + cn + ", " + memText(v.mem) + ", " + g.t + (st.verify ? ", с верификацией" : "");
+      document.getElementById("coItem").textContent = m.brand + " " + m.name + ", " + cn + ", " + memText(v.mem) + ", " + g.t + (st.verify ? ", с верификацией" : "") + (pOn ? ", акция «" + pi.p.title + "»" : "");
       document.getElementById("coTg").href = href;
       document.getElementById("coTg").setAttribute("data-text", text);
       var sb = document.getElementById("coSend"), sm = document.getElementById("coMsg"); if (sb) { sb.disabled = false; sb.textContent = "Отправить заявку"; sb.classList.remove("done"); } if (sm) { sm.textContent = ""; sm.className = "coMsg"; }
@@ -905,10 +978,10 @@ legend { padding: 0; margin-bottom: 8px; font-size: 12px; text-transform: upperc
 
   function renderAdmin() {}
   function all() {
-    fix(); renderModels(); renderConfig(); renderPrice(); renderAdmin();
+    fix(); renderModels(); renderConfig(); renderPrice(); renderAdmin(); renderPromoBar(); if (window.__heroFit) window.__heroFit();
     var m0 = cur();
     var minp = Math.min.apply(null, m0.v.map(function (v) { return calc(m0, v); }));
-    var hx = SW[st.color] && st.color !== "any" ? SW[st.color] : (ANYHEX[m0.id] || "#465a75");
+    var hx = SW[st.color] && st.color !== "any" ? SW[st.color] : ANYHEX[m0.id];
     var want = { id: m0.id, hex: hx }, name = m0.brand + " " + m0.name, from = "от " + fmt(minp), img = PHOTOS[m0.id];
     if (st.showcase) { want = { id: "x7ultra", hex: "#26282c" }; name = "Oppo Find X7 Ultra"; from = "Выберите модель внизу"; img = PHOTOS.x7ultra; }
     var hn = document.getElementById("heroName"), hf = document.getElementById("heroFrom"), hi = document.getElementById("heroImg");
@@ -948,32 +1021,12 @@ legend { padding: 0; margin-bottom: 8px; font-size: 12px; text-transform: upperc
   });
   window.addEventListener("hashchange", renderAdmin);
   all();
-  /* Изменения из админки подгружаются поверх встроенного каталога. Благодаря этому
-     новый телефон не требует изменения HTML: фото и нейтральная 3D-визуализация
-     появляются автоматически. */
-  try {
-    fetch("/api/catalog").then(function (r) { return r.ok ? r.json() : null; }).then(function (c) {
-      if (!c || typeof c !== "object") return;
-      CATALOG = { prices: c.prices || {}, discounts: c.discounts || {}, custom: Array.isArray(c.custom) ? c.custom : [] };
-      CATALOG.custom.forEach(function (x) {
-        if (!x || !/^[a-z0-9-]{2,30}$/.test(x.id) || MODELS.some(function (m) { return m.id === x.id; })) return;
-        var vars = Array.isArray(x.variants) ? x.variants : [];
-        var v = vars.map(function (z) { return { color: "any", mem: String(z.mem || ""), grade: "9" }; }).filter(function (z) { return z.mem; });
-        if (!v.length) return;
-        MODELS.push({ id: x.id, brand: String(x.brand || "Другой"), name: String(x.name || "Новый смартфон"), specs: String(x.specs || "Конфигурация уточняется"), colors: [{ id: "any", name: "Случайный цвет" }], v: v });
-        vars.forEach(function (z) { CATALOG.prices[x.id + "|any|" + z.mem + "|9"] = Number(z.price) || 0; });
-        if (x.photo) PHOTOS[x.id] = x.photo;
-        ANYHEX[x.id] = "#465a75";
-        META[x.id] = { rel: 0, perf: 0, cam: 0 };
-        DETAILS[x.id] = { chip: "Уточняется", scr: "Уточняется", cam: "Фото товара", batt: "Характеристики уточняются" };
-      });
-      if (!MODELS.some(function (m) { return m.id === st.model; })) st.model = MODELS[0].id;
-      all();
-    }).catch(function () {});
-  } catch (e) {}
   try {
     fetch("/api/stock").then(function (r) { return r.ok ? r.json() : {}; }).then(function (d) {
       if (d && typeof d === "object" && Object.keys(d).length) { STOCK = d; all(); }
+    }).catch(function () {});
+    fetch("/api/promo").then(function (r) { return r.ok ? r.json() : []; }).then(function (d) {
+      PROMOS = cleanPromos(d); all(); promoTick();
     }).catch(function () {});
   } catch (e) {}
 })();
@@ -1576,8 +1629,12 @@ window.PhoneExperience = window.PhoneExperience || { summary: function () { retu
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.position.z = w / h < 0.8 ? 9.6 : 7.2;
+    var sft = Number(stick.dataset.shift) || 0, zm = Number(stick.dataset.zoom) || 1;
+    camera.zoom = zm;
+    if (sft) camera.setViewOffset(w, h, 0, -sft, w, h); else camera.clearViewOffset();
     camera.updateProjectionMatrix();
   }
+  window.addEventListener("herolayout", function () { resize(); });
   if (window.ResizeObserver) new ResizeObserver(resize).observe(stick);
   window.addEventListener("resize", resize);
   resize();
@@ -1769,6 +1826,51 @@ window.PhoneExperience = window.PhoneExperience || { summary: function () { retu
 .bt td.rf .bv.rng{font-size:.82rem;white-space:nowrap}
 .bt th,.bt td{padding-left:6px}
 .bt th:first-child,.bt td:first-child{padding-left:0}
+@media(max-width:520px){
+.bt{table-layout:fixed;font-size:13px}
+.bt th{font-size:11px;white-space:normal;padding-bottom:6px}.bt th,.bt td{padding-left:4px}
+.bt th:first-child,.bt td:first-child{width:26%;padding-left:0;font-size:11.5px;overflow-wrap:normal}
+.bv,.bt td.me .bv{font-size:.95rem;white-space:nowrap}.bt td.rf .bv{font-size:.76rem;white-space:nowrap}.bt td.rf .bv.rng{font-size:.68rem;white-space:normal;line-height:1.15}
+.bt td a{font-size:11px}
+.faq{gap:10px}.promoItem{padding:12px 14px;gap:10px}.promoItem .ic{font-size:24px}
+}
+@media(max-width:340px){.bt td.me .bv{font-size:.86rem}.bt td.rf .bv{font-size:.68rem}.bt th,.bt td{padding-left:3px}.bt td a{font-size:10px}}
 </style>
+<script>
+/* Раскладка героя на телефоне: ничего не наезжает друг на друга при любой высоте ленты моделей и длине текста. */
+(function () {
+  var stick = document.getElementById("stick"); if (!stick) return;
+  var txt = stick.querySelector(".heroText"), cap = stick.querySelector(".caption"), mod = document.getElementById("models");
+  var raf = 0;
+  function fit() {
+    raf = 0;
+    var sh = stick.clientHeight, sw = stick.clientWidth;
+    if (mod) stick.style.setProperty("--mh", mod.offsetHeight + "px");
+    var shift = 0, zoom = 1;
+    stick.classList.remove("tight");
+    if (sw <= 900 && txt && cap) {
+      var top = txt.offsetTop + txt.offsetHeight + 8, bottom = cap.offsetTop - 8;
+      if (bottom - top < 170) { stick.classList.add("tight"); top = txt.offsetTop + txt.offsetHeight + 8; }
+      var space = Math.max(110, bottom - top), mid = top + space / 2;
+      stick.style.setProperty("--hc", Math.round(mid) + "px");
+      stick.style.setProperty("--hty", "-50%");
+      stick.style.setProperty("--ha", Math.round(space) + "px");
+      shift = Math.round(mid - sh / 2);
+      zoom = Math.max(0.5, Math.min(1, space / (0.62 * sh)));
+    } else {
+      ["--hc", "--hty", "--ha"].forEach(function (k) { stick.style.removeProperty(k); });
+    }
+    stick.dataset.shift = shift; stick.dataset.zoom = zoom;
+    window.dispatchEvent(new Event("herolayout"));
+  }
+  function sched() { if (!raf) raf = requestAnimationFrame(fit); }
+  window.addEventListener("resize", sched);
+  window.addEventListener("load", sched);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(sched);
+  if (window.ResizeObserver) { var ro = new ResizeObserver(sched); [stick, txt, mod, cap].forEach(function (e) { if (e) ro.observe(e); }); }
+  window.__heroFit = sched;
+  sched();
+})();
+</script>
 </body>
 </html>

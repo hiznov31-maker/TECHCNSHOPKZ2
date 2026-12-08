@@ -1,22 +1,160 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>TECHCN — админка</title><style>
-:root{--bg:#120c0b;--card:#1b1312;--ink:#f4ede6;--muted:#a79a92;--line:#3a2b29;--accent:#ffcf3d;--ok:#7bd49a;--bad:#ff8a80;color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,sans-serif;padding:16px}.wrap{max-width:960px;margin:auto;display:grid;gap:14px}[hidden]{display:none!important}h1,h2,h3,p{margin:0}.top{display:flex;justify-content:space-between;align-items:center;gap:8px}.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}input,textarea,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px;width:100%}textarea{min-height:66px;resize:vertical}button{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--ink);padding:9px 12px}button.primary{background:var(--accent);color:#201600;border-color:var(--accent);font-weight:700}.tabs{display:flex;gap:8px}.tabs button[aria-selected=true]{background:var(--accent);color:#201600;border-color:var(--accent);font-weight:700}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:9px}.grid label,.field{display:grid;gap:3px;color:var(--muted);font-size:13px}.product{border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px}.variant{display:grid;grid-template-columns:1.1fr 1fr .8fr;gap:8px;align-items:end}.note,.msg{color:var(--muted);font-size:13px}.msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}.stock{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.stock .actions{display:flex;gap:5px;flex-wrap:wrap}.stock button.on{background:var(--accent);color:#201600;border-color:var(--accent)}.danger{color:var(--bad)}@media(max-width:560px){.variant{grid-template-columns:1fr 1fr}.variant .disc{grid-column:span 2}}
-</style></head><body><main class="wrap"><div class="top"><h1>TECHCN · админка</h1><button id="logout" hidden>Выйти</button></div>
-<form id="login" class="card"><p>Введите пароль администратора.</p><input id="pw" type="password" autocomplete="current-password" placeholder="Пароль"><button class="primary">Войти</button><div id="msg" class="msg"></div></form>
-<section id="app" hidden class="wrap"><nav class="tabs"><button data-tab="catalog" aria-selected="true">Каталог и цены</button><button data-tab="stock" aria-selected="false">Наличие</button></nav>
-<div id="catalog" class="wrap"><div class="card"><h2>Новый телефон</h2><p class="note">Добавьте фото, название и конфигурации с ценами. Сайт сам создаст карточку, краткое описание и нейтральную 3D-визуализацию.</p><div class="grid"><label>Бренд<input id="nBrand" placeholder="Xiaomi"></label><label>Название<input id="nName" placeholder="15 Ultra"></label><label>Краткие характеристики <input id="nSpecs" placeholder="Snapdragon · 6.7 AMOLED · 5000 мАч"></label></div><label class="field">Конфигурации и цены — каждая с новой строки<textarea id="nVars" placeholder="12/256: 320000&#10;16/512: 355000"></textarea></label><label class="field">Фото телефона<input id="nPhoto" type="file" accept="image/jpeg,image/png,image/webp"></label><button id="add" type="button" class="primary">Добавить в каталог</button><div id="addMsg" class="msg"></div></div><div class="card"><h2>Цены и скидки</h2><p class="note">Скидка указывается в процентах для конкретной конфигурации. Поставьте 0, чтобы отменить её.</p><div id="products"></div><button id="saveCatalog" type="button" class="primary">Сохранить цены и скидки</button><div id="saveMsg" class="msg"></div></div></div>
-<div id="stock" hidden class="wrap"><div class="card"><h2>Наличие</h2><p class="note">Статус обновляется на сайте сразу после сохранения.</p><div id="stockList"></div></div></div>
-</section></main><script>
-var pass="",catalog={prices:{},discounts:{},custom:[]},stock={},base=[
-["pura70u","Huawei Pura 70 Ultra"],["x10u","Xiaomi 10 Ultra"],["x7ultra","Oppo Find X7 Ultra"],["x14","Xiaomi 14"],["x14u","Xiaomi 14 Ultra"],["x13","Xiaomi 13"],["x13pro","Xiaomi 13 Pro"],["x12su","Xiaomi 12S Ultra"],["x11u","Xiaomi 11 Ultra"],["p40pro","Huawei P40 Pro"],["civi4pro","Xiaomi Civi 4 Pro"],["mate50","Huawei Mate 50"],["x6pro","Oppo Find X6 Pro"],["x7","Oppo Find X7"],["magic7","Honor Magic 7 Pro"],["x13u","Xiaomi 13 Ultra"],["x6","Oppo Find X6"],["x80pro","Vivo X80 Pro"]];
-var defaults={"x7ultra|any|12/256|9":240000,"x7ultra|any|16/256|9":246000,"x7ultra|any|16/512|9":269000,"x14u|any|16/512|9.9":276000,"x14u|any|16/1024|9.9":328000,"x14u|any|12/256|9":237000,"x14u|any|12/256|9.5":239000,"x14u|any|12/256|9.9":250000,"x14|any|12/256|9":164000,"x14|any|16/512|9":186000,"x13u|any|12/256|9":169000,"x13u|any|12/512|9":181000,"x13pro|any|8/256|9":141000,"x13pro|any|12/512|9.5":156000,"x13pro|any|12/512|9.9":171000,"x13|any|8/256|9":127000,"x13|any|12/256|9":130000,"x13|any|12/512|9":141000,"x12su|any|8/256|9":158000,"x12su|any|12/256|9":140000,"x12su|any|12/512|9":149000,"x11u|any|8/256|9":121000,"x11u|any|12/256|9":124000,"x11u|any|12/512|9":156000,"x10u|any|8/256|8":80000,"x10u|any|12/256|8":86000,"x10u|any|16/512|8":132000,"x10u|any|8/256|9":84000,"x10u|any|12/256|9":88000,"x10u|any|16/512|9":135000,"civi4pro|any|12/256|9":116000,"civi4pro|any|12/512|9":123000,"civi4pro|any|16/512|9":135000,"magic7|any|16/512|9":240000,"magic7|any|16/1024|9":274000,"pura70u|any|12/512|9.5":278000,"mate50|any|8/128|8":92000,"mate50|any|8/256|8":98000,"mate50|any|8/512|8":114000,"p40pro|any|8/128|9":49000,"p40pro|any|8/256|9":58000,"x7|b80|12/256|8":168000,"x7|b80|16/256|8":173000,"x7|b80|16/512|8":185000,"x7|b90|12/256|8":173000,"x7|b90|16/256|8":178000,"x7|b90|16/512|8":188000,"x7|b80|12/256|9":173000,"x7|b80|16/256|9":178000,"x7|b80|16/512|9":190000,"x7|b90|12/256|9":178000,"x7|b90|16/256|9":183000,"x7|b90|16/512|9":193000,"x6pro|b8090|12/256|9":176000,"x6pro|b8090|12/256|8":175000,"x6pro|b8090|16/512|9":186000,"x6pro|b8090|16/512|8":184000,"x6pro|b70|12/256|9":171000,"x6pro|b70|12/256|8":170000,"x6pro|b70|16/512|9":180000,"x6pro|b70|16/512|8":178000,"x6|any|12/256|9":131000,"x6|any|12/512|9":144000,"x80pro|ext|12/256|8":87000};
-function $(x){return document.getElementById(x)}function esc(x){return String(x).replace(/[&<>\"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]})}function api(body){body.password=pass;return fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){j.status=r.status;return j})})}
-function allProducts(){var a=base.map(function(x){return {id:x[0],name:x[1],keys:Object.keys(defaults).filter(function(k){return k.indexOf(x[0]+"|")===0})}});catalog.custom.forEach(function(x){a.push({id:x.id,name:x.brand+" "+x.name,keys:(x.variants||[]).map(function(v){return x.id+"|any|"+v.mem+"|9"})});return a}) ;return a}
-function renderCatalog(){var h="";allProducts().forEach(function(p){h+='<div class="product"><h3>'+esc(p.name)+'</h3>';p.keys.forEach(function(k){var bits=k.split("|"),price=Number(catalog.prices[k]||defaults[k]||0),d=catalog.discounts[k]||{};h+='<div class="variant"><label class="field">'+esc(bits[2])+' · состояние '+esc(bits[3])+'<input data-price="'+k+'" type="number" min="0" value="'+price+'"></label><label class="field disc">Скидка, %<input data-disc="'+k+'" type="number" min="0" max="90" value="'+(d.type==="percent"?Number(d.value)||0:0)+'"></label></div>'});h+='</div>'});$("products").innerHTML=h||'<p class="note">Нет товаров.</p>'}
-function renderStock(){var all=base.concat(catalog.custom.map(function(x){return [x.id,x.brand+" "+x.name]})),h="";all.forEach(function(x){var v=stock[x[0]]||{s:"order",note:""};h+='<div class="stock"><div><b>'+esc(x[1])+'</b><input data-note="'+x[0]+'" value="'+esc(v.note||"")+'" placeholder="Комментарий"></div><div class="actions">'+[["in","В наличии"],["order","Под заказ"],["out","Нет"]].map(function(s){return '<button data-stock="'+x[0]+'" data-status="'+s[0]+'" class="'+(v.s===s[0]?"on":"")+'">'+s[1]+'</button>'}).join("")+'</div></div>'});$("stockList").innerHTML=h}
-function enter(j){if(j.error){$("msg").className="msg err";$("msg").textContent=j.error==="bad_password"?"Неверный пароль.":"Ошибка: "+j.error;return}$("login").hidden=true;$("app").hidden=false;$("logout").hidden=false;Promise.all([api({action:"catalog_get"}),api({action:"get"})]).then(function(r){catalog=r[0].catalog||catalog;stock=r[1].stock||{};renderCatalog();renderStock()})}
-$("login").onsubmit=function(e){e.preventDefault();pass=$("pw").value;api({action:"get"}).then(enter).catch(function(){$("msg").textContent="Нет связи"})};$("logout").onclick=function(){location.reload()};
-document.addEventListener("click",function(e){var b=e.target;if(b.dataset.tab){["catalog","stock"].forEach(function(t){$(t).hidden=t!==b.dataset.tab});document.querySelectorAll("[data-tab]").forEach(function(x){x.setAttribute("aria-selected",x===b)});return}if(b.dataset.stock){var id=b.dataset.stock,n=document.querySelector('[data-note="'+id+'"]');api({action:"set",id:id,s:b.dataset.status,note:n.value}).then(function(j){if(j.stock){stock=j.stock;renderStock()}})}});
-$("saveCatalog").onclick=function(){document.querySelectorAll("[data-price]").forEach(function(i){catalog.prices[i.dataset.price]=Math.max(0,Math.round(Number(i.value)||0))});document.querySelectorAll("[data-disc]").forEach(function(i){var n=Math.min(90,Math.max(0,Number(i.value)||0));if(n)catalog.discounts[i.dataset.disc]={type:"percent",value:n};else delete catalog.discounts[i.dataset.disc]});$("saveMsg").textContent="Сохраняю…";api({action:"catalog_save",catalog:catalog}).then(function(j){if(j.catalog){catalog=j.catalog;$("saveMsg").className="msg ok";$("saveMsg").textContent="Сохранено — сайт обновится в течение минуты."}else{$("saveMsg").className="msg err";$("saveMsg").textContent="Ошибка: "+(j.error||j.status)}})};
-function photoFile(f){return new Promise(function(ok,no){if(!f)return ok("");var im=new Image(),u=URL.createObjectURL(f);im.onload=function(){var s=Math.min(800/Math.max(im.width,im.height),1),c=document.createElement("canvas");c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);var out=c.toDataURL("image/jpeg",.70);if(out.length>650000)return no();ok(out)};im.onerror=no;im.src=u})}
-$("add").onclick=function(){var brand=$("nBrand").value.trim()||"Другой",name=$("nName").value.trim(),lines=$("nVars").value.split(/\n+/),vars=[];lines.forEach(function(x){var a=x.split(":");if(a.length>1&&a[0].trim()&&Number(a[1].replace(/\s/g,""))>0)vars.push({mem:a[0].trim(),price:Number(a[1].replace(/\s/g,""))})});if(!name||!vars.length){$("addMsg").className="msg err";$("addMsg").textContent="Укажите название и хотя бы одну конфигурацию с ценой.";return}$("addMsg").textContent="Обрабатываю фото…";photoFile($("nPhoto").files[0]).then(function(photo){var id=(brand+"-"+name).toLowerCase().replace(/[^a-z0-9а-яё]+/g,"-").replace(/[а-яё]/g,"").replace(/^-|-$/g,"");if(!id||catalog.custom.some(function(x){return x.id===id}))id="phone-"+Date.now();catalog.custom.push({id:id,brand:brand,name:name,specs:$("nSpecs").value.trim()||"Конфигурация уточняется",photo:photo,variants:vars});vars.forEach(function(v){catalog.prices[id+"|any|"+v.mem+"|9"]=v.price});renderCatalog();renderStock();$("addMsg").className="msg ok";$("addMsg").textContent="Товар добавлен в черновик. Нажмите «Сохранить цены и скидки»."}).catch(function(){$("addMsg").className="msg err";$("addMsg").textContent="Не удалось обработать фото."})};
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Админка магазина</title>
+<style>
+:root{--bg:#120c0b;--surface:#1b1312;--ink:#f4ede6;--muted:#a79a92;--line:#3a2b29;--accent:#ffcf3d;--ok:#7bd49a;--bad:#ff8a80;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px}
+.wrap{max-width:760px;margin:0 auto;display:grid;gap:14px}h1{font-size:22px;margin:0}p{margin:0;color:var(--muted)}
+input[type=password],input[type=text],input[type=number],input[type=datetime-local],select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%;min-width:0}
+button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);padding:9px 12px}
+button.primary{background:var(--accent);color:#1a1204;border-color:var(--accent);font-weight:600}
+button.danger{color:var(--bad);border-color:rgba(255,138,128,.5)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.row{display:grid;gap:8px}.name{font-weight:600}.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg button{padding:9px 4px;font-size:14px;line-height:1.2}.seg button[aria-pressed=true].in{background:var(--ok);color:#08210f;border-color:var(--ok);font-weight:700}
+.seg button[aria-pressed=true].order{background:var(--accent);color:#1a1204;border-color:var(--accent);font-weight:700}
+.seg button[aria-pressed=true].out{background:var(--bad);color:#2a0a07;border-color:var(--bad);font-weight:700}
+.msg{min-height:1.3em;font-size:13px}.msg.ok{color:var(--ok)}.msg.err{color:var(--bad)}.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.saved{font-size:12px;color:var(--ok);min-height:1em}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.tabs button[aria-selected=true]{background:var(--accent);color:#1a1204;border-color:var(--accent);font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:8px}@media(max-width:520px){.card .btns button{flex:1 1 calc(50% - 8px)}.top h1{font-size:19px}}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--muted)}label.f input,label.f select{color:var(--ink)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:520px){.g2{grid-template-columns:1fr}}
+.chip{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 9px;border:1px solid var(--line);color:var(--muted)}
+.chip.active{background:var(--ok);color:#08210f;border-color:var(--ok)}.chip.planned{color:var(--accent);border-color:rgba(255,207,61,.6)}.chip.ended,.chip.off{color:var(--muted)}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px}.chk input{width:18px;height:18px;flex:none}
+.models{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;max-height:260px;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:8px}@media(max-width:520px){.models{grid-template-columns:1fr}}
+.hint{font-size:13px;color:var(--muted)}.sum{font-size:14px}.sum b{color:var(--accent)}
+</style></head><body><div class="wrap">
+<div class="top"><h1>Админка магазина</h1><button id="out" type="button" hidden>Выйти</button></div>
+<form id="login" class="card"><p>Введите пароль администратора.</p><input type="password" id="pw" autocomplete="current-password" placeholder="Пароль"><button class="primary" type="submit">Войти</button><div class="msg" id="lmsg" role="status"></div></form>
+<div id="app" hidden class="wrap"><div class="msg" id="warn"></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" data-tab="stock" aria-selected="true">Наличие</button><button type="button" role="tab" data-tab="promo" aria-selected="false">Акции и цены</button></div>
+<div id="tab-stock" class="wrap"><p>Нажмите нужный статус. Комментарий (цвета, память) сохраняется кнопкой «Сохранить» или Enter. Сайт обновится за несколько секунд.</p><div id="list" class="wrap"></div></div>
+<div id="tab-promo" class="wrap" hidden>
+  <p>Скидка или наценка на весь магазин или на выбранные модели, на праздник или на любой срок. Цена на сайте меняется сама, а в конце акции возвращается обратно.</p>
+  <div class="btns"><button type="button" class="primary" id="newPromo">＋ Новая акция</button></div>
+  <div id="pform" class="card" hidden></div>
+  <div class="msg" id="pmsg" role="status"></div>
+  <div id="plist" class="wrap"></div>
+</div>
+</div></div><script>
+var MODELS=[["x7ultra", "Oppo Find X7 Ultra"], ["x14u", "Xiaomi 14 Ultra"], ["x14", "Xiaomi 14"], ["x13u", "Xiaomi 13 Ultra"], ["x13pro", "Xiaomi 13 Pro"], ["x13", "Xiaomi 13"], ["x12su", "Xiaomi 12S Ultra"], ["x11u", "Xiaomi 11 Ultra"], ["x10u", "Xiaomi 10 Ultra"], ["civi4pro", "Xiaomi Civi 4 Pro"], ["magic7", "Honor Magic 7 Pro"], ["pura70u", "Huawei Pura 70 Ultra"], ["mate50", "Huawei Mate 50"], ["p40pro", "Huawei P40 Pro"], ["x7", "Oppo Find X7"], ["x6pro", "Oppo Find X6 Pro"], ["x6", "Oppo Find X6"], ["x80pro", "Vivo X80 Pro"]];var pw="",stock={},promos=[],editing=null;
+function $(i){return document.getElementById(i)}
+function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function mname(id){for(var i=0;i<MODELS.length;i++)if(MODELS[i][0]===id)return MODELS[i][1];return id;}
+function api(body){body.password=pw;return fetch("/api/admin",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){j._status=r.status;return j;});});}
+/* ---------- Наличие ---------- */
+function render(){
+  var h="";MODELS.forEach(function(m){var x=stock[m[0]]||{s:"order",note:""};
+    h+='<div class="card" data-id="'+m[0]+'"><div class="name">'+m[1]+'</div><div class="seg">'+
+    [["in","В наличии"],["order","Под заказ"],["out","Нет"]].map(function(o){return '<button type="button" class="'+o[0]+'" data-s="'+o[0]+'" aria-pressed="'+(x.s===o[0])+'">'+o[1]+'</button>';}).join("")+
+    '</div><div class="row"><input type="text" maxlength="140" placeholder="Комментарий, например: чёрный 12/256, серый 16/512" value="'+String(x.note||"").replace(/"/g,"&quot;")+'"><button type="button" data-save="1">Сохранить комментарий</button></div><div class="saved"></div></div>';});
+  $("list").innerHTML=h;
+}
+function save(id,s,note,card){
+  var sv=card.querySelector(".saved");sv.textContent="Сохраняю...";sv.style.color="";
+  api({action:"set",id:id,s:s,note:note}).then(function(j){
+    if(j.stock){stock=j.stock;sv.style.color="";sv.textContent="Сохранено";card.querySelectorAll(".seg button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.s===s);});}
+    else{sv.style.color="var(--bad)";sv.textContent="Не удалось сохранить ("+(j.error||j._status)+")";}
+  }).catch(function(){sv.style.color="var(--bad)";sv.textContent="Нет связи, попробуйте ещё раз";});
+}
+/* ---------- Акции ---------- */
+var MODE_T={pct_off:"Скидка, %",fix_off:"Скидка, ₸",pct_up:"Наценка, %",fix_up:"Наценка, ₸"};
+function toMs(s){if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(s||""))return null;var t=Date.parse(s+":00+05:00");return isFinite(t)?t:null;}
+function fmtDt(s){if(!s)return"";var m=s.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}:\d{2})$/);return m?m[3]+"."+m[2]+"."+m[1]+" "+m[4]:s;}
+function fmtN(n){return Math.round(n).toLocaleString("ru-RU")+" ₸";}
+function pstatus(p){if(!p.enabled)return"off";var s=toMs(p.start),e=toMs(p.end),n=Date.now();if(e!=null&&n>=e)return"ended";if(s!=null&&n<s)return"planned";return"active";}
+var ST_T={active:"Идёт сейчас",planned:"Запланирована",ended:"Закончилась",off:"Выключена"};
+function modeText(p){var v=Number(p.value);return p.mode==="pct_off"?"Скидка "+v+"%":p.mode==="fix_off"?"Скидка "+fmtN(v):p.mode==="pct_up"?"Наценка "+v+"%":"Наценка "+fmtN(v);}
+function scopeText(p){if(p.scope!=="models")return"весь магазин";var n=p.models.map(mname);return n.length<=3?n.join(", "):n.slice(0,3).join(", ")+" и ещё "+(n.length-3);}
+function renderPromos(){
+  if(!promos.length){$("plist").innerHTML='<div class="card"><p>Акций пока нет. Нажмите «Новая акция».</p></div>';return;}
+  $("plist").innerHTML=promos.map(function(p,i){var st=pstatus(p);
+    var when=(p.start?"с "+fmtDt(p.start):"сразу")+(p.end?" до "+fmtDt(p.end):", без даты окончания");
+    return '<div class="card" data-pid="'+p.id+'"><div class="top"><div class="name">'+esc(p.title)+'</div><span class="chip '+st+'">'+ST_T[st]+'</span></div>'+
+    '<div class="sum"><b>'+esc(modeText(p))+'</b> · '+esc(scopeText(p))+'</div><div class="hint">'+when+' (время Казахстана)'+(p.banner?"":" · без баннера")+'</div>'+
+    (p.text?'<div class="hint">«'+esc(p.text)+'»</div>':"")+
+    '<div class="btns"><button type="button" data-pa="edit">Изменить</button><button type="button" data-pa="toggle">'+(p.enabled?"Выключить":"Включить")+'</button><button type="button" data-pa="copy">Копия</button><button type="button" class="danger" data-pa="del">Удалить</button></div></div>';}).join("");
+}
+function pmsg(t,ok){$("pmsg").className="msg "+(ok?"ok":"err");$("pmsg").textContent=t;}
+function persist(list,okText){
+  pmsg("Сохраняю...",true);
+  return api({action:"promos_save",promos:list}).then(function(j){
+    if(j.promos){promos=j.promos;renderPromos();pmsg(okText||"Сохранено. Сайт обновится за несколько секунд.",true);return true;}
+    pmsg("Не удалось сохранить ("+(j.error||j._status)+"). Проверьте поля.",false);return false;
+  }).catch(function(){pmsg("Нет связи, попробуйте ещё раз",false);return false;});
+}
+function newId(){return "p"+Date.now().toString(36)+Math.floor(Math.random()*1679616).toString(36);}
+function openForm(p){
+  editing=p?JSON.parse(JSON.stringify(p)):{id:newId(),title:"",text:"",scope:"all",models:[],mode:"pct_off",value:10,start:"",end:"",enabled:true,banner:true,_new:true};
+  var e=editing;
+  $("pform").innerHTML='<div class="name">'+(e._new?"Новая акция":"Изменить акцию")+'</div>'+
+  '<label class="f">Название (его увидят покупатели)<input type="text" id="f_title" maxlength="60" placeholder="Например: 8 Марта, Наурыз, Чёрная пятница" value="'+esc(e.title)+'"></label>'+
+  '<label class="f">Короткий текст под названием (необязательно)<input type="text" id="f_text" maxlength="140" placeholder="Например: скидка на все смартфоны до конца недели" value="'+esc(e.text)+'"></label>'+
+  '<div class="g2"><label class="f">Что меняем<select id="f_mode">'+Object.keys(MODE_T).map(function(k){return '<option value="'+k+'"'+(e.mode===k?" selected":"")+'>'+MODE_T[k]+'</option>';}).join("")+'</select></label>'+
+  '<label class="f">Размер<input type="number" id="f_value" min="1" step="any" inputmode="decimal" value="'+esc(e.value)+'"></label></div>'+
+  '<label class="f">На что действует<select id="f_scope"><option value="all"'+(e.scope==="all"?" selected":"")+'>Весь магазин</option><option value="models"'+(e.scope==="models"?" selected":"")+'>Только выбранные модели</option></select></label>'+
+  '<div id="f_models_box" '+(e.scope==="models"?"":"hidden")+'><div class="btns" style="margin-bottom:8px"><button type="button" data-ms="all">Выбрать все</button><button type="button" data-ms="none">Снять все</button></div><div class="models">'+
+  MODELS.map(function(m){return '<label class="chk"><input type="checkbox" data-mid="'+m[0]+'"'+(e.models.indexOf(m[0])>=0?" checked":"")+'>'+esc(m[1])+'</label>';}).join("")+'</div></div>'+
+  '<div class="g2"><label class="f">Начало (можно пусто: сразу)<input type="datetime-local" id="f_start" value="'+esc(e.start)+'"></label><label class="f">Конец (можно пусто: пока не выключите)<input type="datetime-local" id="f_end" value="'+esc(e.end)+'"></label></div>'+
+  '<div class="hint">Время указывайте по Казахстану. После конца цена сама вернётся к обычной.</div>'+
+  '<label class="chk"><input type="checkbox" id="f_banner"'+(e.banner?" checked":"")+'>Показывать баннер акции на сайте</label>'+
+  '<label class="chk"><input type="checkbox" id="f_enabled"'+(e.enabled?" checked":"")+'>Акция включена</label>'+
+  '<div class="btns"><button type="button" class="primary" data-pf="save">Сохранить акцию</button><button type="button" data-pf="cancel">Отмена</button></div><div class="msg" id="fmsg" role="status"></div>';
+  $("pform").hidden=false;$("pform").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function readForm(){
+  var e=editing,ms=[];document.querySelectorAll("#pform [data-mid]").forEach(function(c){if(c.checked)ms.push(c.dataset.mid);});
+  return {id:e.id,title:$("f_title").value.trim(),text:$("f_text").value.trim(),scope:$("f_scope").value,models:ms,mode:$("f_mode").value,value:Number($("f_value").value),start:$("f_start").value,end:$("f_end").value,enabled:$("f_enabled").checked,banner:$("f_banner").checked};
+}
+function validate(p){
+  if(!p.title)return"Введите название акции.";
+  if(!(p.value>0))return"Размер должен быть больше нуля.";
+  if(p.mode==="pct_off"&&p.value>90)return"Скидка не может быть больше 90%.";
+  if(p.mode==="pct_up"&&p.value>100)return"Наценка не может быть больше 100%.";
+  if(p.scope==="models"&&!p.models.length)return"Отметьте хотя бы одну модель.";
+  if(p.start&&p.end&&toMs(p.end)<=toMs(p.start))return"Конец должен быть позже начала.";
+  return"";
+}
+function fmsg(t){$("fmsg").className="msg err";$("fmsg").textContent=t;}
+document.addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;
+  if(b.dataset.tab){document.querySelectorAll(".tabs button").forEach(function(x){x.setAttribute("aria-selected",x===b);});$("tab-stock").hidden=b.dataset.tab!=="stock";$("tab-promo").hidden=b.dataset.tab!=="promo";return;}
+  if(b.id==="newPromo"){openForm(null);return;}
+  if(b.dataset.ms){document.querySelectorAll("#pform [data-mid]").forEach(function(c){c.checked=b.dataset.ms==="all";});return;}
+  if(b.dataset.pf==="cancel"){$("pform").hidden=true;editing=null;return;}
+  if(b.dataset.pf==="save"){
+    var p=readForm(),er=validate(p);if(er){fmsg(er);return;}
+    var list=promos.filter(function(x){return x.id!==p.id;}),idx=promos.findIndex(function(x){return x.id===p.id;});
+    if(idx>=0)list=promos.slice(),list[idx]=p;else list=promos.concat([p]);
+    persist(list).then(function(ok){if(ok){$("pform").hidden=true;editing=null;}else fmsg("Не удалось сохранить. Проверьте поля и связь.");});return;
+  }
+  var pc=b.closest(".card[data-pid]");
+  if(pc&&b.dataset.pa){
+    var id=pc.dataset.pid,p0=promos.filter(function(x){return x.id===id;})[0];if(!p0)return;
+    if(b.dataset.pa==="edit")openForm(p0);
+    else if(b.dataset.pa==="toggle"){var c=JSON.parse(JSON.stringify(p0));c.enabled=!c.enabled;persist(promos.map(function(x){return x.id===id?c:x;}));}
+    else if(b.dataset.pa==="copy"){var d=JSON.parse(JSON.stringify(p0));d.id=newId();d.title=(d.title+" (копия)").slice(0,60);d.enabled=false;persist(promos.concat([d]),"Копия создана выключенной. Откройте её и поменяйте даты.");}
+    else if(b.dataset.pa==="del"){if(confirm("Удалить акцию «"+p0.title+"»?"))persist(promos.filter(function(x){return x.id!==id;}),"Акция удалена.");}
+    return;
+  }
+  var card=b.closest(".card[data-id]");if(!card)return;
+  var sid=card.dataset.id,note=card.querySelector("input").value;
+  if(b.dataset.s){save(sid,b.dataset.s,note,card);}
+  else if(b.dataset.save){var cur=(stock[sid]||{s:"order"}).s;save(sid,cur,note,card);}
+});
+document.addEventListener("change",function(e){if(e.target.id==="f_scope")$("f_models_box").hidden=e.target.value!=="models";});
+document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.matches(".card[data-id] input")){var card=e.target.closest(".card");var id=card.dataset.id;save(id,(stock[id]||{s:"order"}).s,e.target.value,card);}});
+function enter(j){
+  if(j.error==="bad_password"){$("lmsg").className="msg err";$("lmsg").textContent="Неверный пароль.";try{sessionStorage.removeItem("ap");}catch(x){}return;}
+  if(j.error==="no_password_configured"){$("lmsg").className="msg err";$("lmsg").textContent="Пароль не задан в Vercel (ADMIN_PASSWORD, минимум 8 символов).";return;}
+  if(!j.stock){$("lmsg").className="msg err";$("lmsg").textContent="Ошибка сервера: "+(j.error||j._status);return;}
+  stock=j.stock;promos=j.promos||[];$("login").hidden=true;$("app").hidden=false;$("out").hidden=false;
+  try{sessionStorage.setItem("ap",pw);}catch(x){}
+  if(j.kv===false){$("warn").className="msg err";$("warn").textContent="Хранилище не подключено в Vercel (Storage → Upstash Redis). Пока сохранять нельзя.";}
+  render();renderPromos();
+}
+$("login").addEventListener("submit",function(e){e.preventDefault();pw=$("pw").value;$("lmsg").className="msg";$("lmsg").textContent="Проверяю...";api({action:"get"}).then(enter).catch(function(){$("lmsg").className="msg err";$("lmsg").textContent="Нет связи с сервером.";});});
+$("out").addEventListener("click",function(){try{sessionStorage.removeItem("ap");}catch(x){}location.reload();});
+try{var sp=sessionStorage.getItem("ap");if(sp){pw=sp;api({action:"get"}).then(enter);}}catch(x){}
 </script></body></html>

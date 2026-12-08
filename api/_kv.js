@@ -18,17 +18,10 @@ export async function getStock() {
 }
 export async function setStock(o) { await cmd(["SET", "stock", JSON.stringify(o)]); }
 
-// Каталог, цены и акции редактируются из защищённой админки.
-export async function getCatalog() {
-  const v = await cmd(["GET", "catalog"]);
-  if (!v) return { prices: {}, discounts: {}, custom: [] };
-  try {
-    const o = JSON.parse(v);
-    return o && typeof o === "object" ? {
-      prices: o.prices && typeof o.prices === "object" ? o.prices : {},
-      discounts: o.discounts && typeof o.discounts === "object" ? o.discounts : {},
-      custom: Array.isArray(o.custom) ? o.custom : []
-    } : { prices: {}, discounts: {}, custom: [] };
-  } catch (e) { return { prices: {}, discounts: {}, custom: [] }; }
+// Акции и скидки: список акций хранится одним ключом "promos".
+export async function getPromos() {
+  const v = await cmd(["GET", "promos"]);
+  if (!v) return [];
+  try { const o = JSON.parse(v); return Array.isArray(o) ? o : []; } catch (e) { return []; }
 }
-export async function setCatalog(o) { await cmd(["SET", "catalog", JSON.stringify(o)]); }
+export async function setPromos(a) { await cmd(["SET", "promos", JSON.stringify(a)]); }

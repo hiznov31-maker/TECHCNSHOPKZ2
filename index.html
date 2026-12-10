@@ -1837,11 +1837,12 @@ window.PhoneExperience = window.PhoneExperience || { summary: function () { retu
 @media(max-width:340px){.bt td.me .bv{font-size:.86rem}.bt td.rf .bv{font-size:.68rem}.bt th,.bt td{padding-left:3px}.bt td a{font-size:10px}}
 </style>
 <script>
-/* Раскладка героя на телефоне: ничего не наезжает друг на друга при любой высоте ленты моделей и длине текста. */
+/* Раскладка героя на телефоне: текст, телефон (3D или картинка), кнопки-подсказки, подпись и лента моделей идут друг под другом и не наезжают. */
 (function () {
   var stick = document.getElementById("stick"); if (!stick) return;
-  var txt = stick.querySelector(".heroText"), cap = stick.querySelector(".caption"), mod = document.getElementById("models");
+  var txt = stick.querySelector(".heroText"), cap = stick.querySelector(".caption"), mod = document.getElementById("models"), hs = stick.querySelector(".hsRow");
   var raf = 0;
+  function lower() { return (hs && hs.offsetHeight > 0 ? hs.offsetTop : cap.offsetTop) - 8; }
   function fit() {
     raf = 0;
     var sh = stick.clientHeight, sw = stick.clientWidth;
@@ -1849,14 +1850,14 @@ window.PhoneExperience = window.PhoneExperience || { summary: function () { retu
     var shift = 0, zoom = 1;
     stick.classList.remove("tight");
     if (sw <= 900 && txt && cap) {
-      var top = txt.offsetTop + txt.offsetHeight + 8, bottom = cap.offsetTop - 8;
-      if (bottom - top < 170) { stick.classList.add("tight"); top = txt.offsetTop + txt.offsetHeight + 8; }
+      var top = txt.offsetTop + txt.offsetHeight + 8, bottom = lower();
+      if (bottom - top < 210) { stick.classList.add("tight"); top = txt.offsetTop + txt.offsetHeight + 8; bottom = lower(); }
       var space = Math.max(110, bottom - top), mid = top + space / 2;
       stick.style.setProperty("--hc", Math.round(mid) + "px");
       stick.style.setProperty("--hty", "-50%");
       stick.style.setProperty("--ha", Math.round(space) + "px");
       shift = Math.round(mid - sh / 2);
-      zoom = Math.max(0.5, Math.min(1, space / (0.62 * sh)));
+      zoom = Math.max(0.6, Math.min(1.25, space / (0.26 * sh)));
     } else {
       ["--hc", "--hty", "--ha"].forEach(function (k) { stick.style.removeProperty(k); });
     }
@@ -1867,7 +1868,7 @@ window.PhoneExperience = window.PhoneExperience || { summary: function () { retu
   window.addEventListener("resize", sched);
   window.addEventListener("load", sched);
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(sched);
-  if (window.ResizeObserver) { var ro = new ResizeObserver(sched); [stick, txt, mod, cap].forEach(function (e) { if (e) ro.observe(e); }); }
+  if (window.ResizeObserver) { var ro = new ResizeObserver(sched); [stick, txt, mod, cap, hs].forEach(function (e) { if (e) ro.observe(e); }); }
   window.__heroFit = sched;
   sched();
 })();
